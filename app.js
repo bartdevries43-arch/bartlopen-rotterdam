@@ -1,5 +1,5 @@
 /* ================================================================== *
- *  Bart en Michael, Run Coach · samen onder 3:30 in Rotterdam
+ *  Bart, Michael en Elia, Run Coach · samen onder 3:30 in Rotterdam
  *  21 weken vanaf ma 16 nov 2026, CPC op 14 maart, marathon op zondag 11 april 2027.
  *  2 flexibele trainingen per week: snelheid en rustig langer.
  *  Gebouwd op de hoofdapp van Kim. Alles lokaal in de browser.
@@ -15,10 +15,10 @@ const CONFIG = {
     "Het bouwt, strijders.",
     "Halverwege, op naar de Coolsingel! ⚡",
     "Rotterdam komt eraan, strijders!",
-    "Rotterdam! Wat een duo 🏅",
+    "Rotterdam! Wat een team 🏅",
   ],
   appName:    "Rotterdam 3:30",
-  runner:     "Bart & Michael",
+  runner:     "Bart, Michael & Elia",
   goal:       "Samen onder 3:30",
   startDate:  new Date(2026, 10, 16),
   storeKey:   "rotterdam330.log.v1",
@@ -32,7 +32,7 @@ const CONFIG = {
 const RUNNER = CONFIG.runner;
 const GOAL = CONFIG.goal;
 const START_DATE = CONFIG.startDate;
-/* Bart en Michael hebben ieder hun eigen voortgang. Tot 22 nov 2026 was er één
+/* Bart, Michael en Elia hebben ieder hun eigen voortgang. Tot 22 nov 2026 was er één
    gedeelde sleutel (CONFIG.storeKey); die blijft staan tot iemand kiest van wie die vinkjes zijn. */
 const GEDEELDE_KEY = CONFIG.storeKey;
 function persoonsKey() {
@@ -41,6 +41,13 @@ function persoonsKey() {
   return wie ? `rotterdam330.log.${wie.toLowerCase()}` : GEDEELDE_KEY;
 }
 let STORE_KEY = persoonsKey();
+/* Elia stapt in op 30 nov 2026 (week 3). De weken daarvoor tellen voor hem niet als gemist. */
+const INSTAP = { Elia: 3 };
+function voorInstap(week) {
+  let wie = "";
+  try { wie = localStorage.getItem("rotterdam330.wie") || ""; } catch {}
+  return week < (INSTAP[wie] || 0);
+}
 const TOTAL_WEEKS = 21;
 const UNIT = CONFIG.unit === "min" ? "min" : "km";
 const UNIT_LABEL = UNIT;
@@ -267,7 +274,7 @@ const PLAN = [
   { week: 21, dates: "5–11 apr", phase: "Fase 4 · Scherp naar Rotterdam", taper: true, race: true, raceLabel: "🏅 Doelrace · Rotterdam", raceSub: "Marathon Rotterdam · samen onder 3:30", note: "Raceweek. Het werk is gedaan. Slapen, eten, en zondag samen over die finish.", sessions: [
     d1({ zone: "doel", km: 8, title: "3× 1 km racetempo", goal: "Laatste prikkel", blocks: ["3 km rustig inlopen", "3× 1 km op 4:55–5:00/km, met 2 min rustig ertussen", "Rustig uitlopen tot 8 km"] }),
     d2({ zone: "herstel", km: 5, title: "5 km los + 4 versnellingen", goal: "Benen wakker", blocks: ["5 km heel rustig", "4× 20 sec soepel versnellen", "Doe deze uiterlijk vrijdag", "Twee dagen extra koolhydraten voor zondag"] }),
-    zo({ zone: "doel", km: 42.2, kind: "Doelrace", title: "🏁 Marathon Rotterdam", goal: "Zondag 11 april · samen onder 3:30", why: "21 weken, honderden kilometers, samen. Bart loopt vooraan, Michael volgt, en de Coolsingel wacht. Begin rustig, loop vlak, eet en drink op tijd, en laat de laatste 10 km zien wat jullie hebben opgebouwd.", blocks: [
+    zo({ zone: "doel", km: 42.2, kind: "Doelrace", title: "🏁 Marathon Rotterdam", goal: "Zondag 11 april · samen onder 3:30", why: "21 weken, honderden kilometers, samen. Bart loopt vooraan, Michael en Elia volgen, en de Coolsingel wacht. Begin rustig, loop vlak, eet en drink op tijd, en laat de laatste 10 km zien wat jullie hebben opgebouwd.", blocks: [
       "Ontbijt 3 uur voor de start, wat je geoefend hebt",
       "Eerste 5 km op 5:00: drukte en de Erasmusbrug kosten tijd, niet inhalen",
       "Daarna vlak op 4:58/km, zie de racekaart in de app",
@@ -298,6 +305,7 @@ const INFO = [
     "De dagen zijn flexibel, maar houd minstens één dag tussen de trainingen. De lange loop past het best op zondag, net als de race.",
     "Samen lopen is mooi voor de sleuteltrainingen. Lukt dat een keer niet, dan loopt ieder voor zich op hetzelfde tempo.",
     "Elke training heeft een eigen stukje voor Bart en voor Michael. Kies bovenaan de app wie jij bent, dan staat jouw taak vooraan.",
+    "Elia loopt hetzelfde schema en is ingestapt in week 3. Loop je mee met de groep, dan volg je net als Michael het tempo van Bart.",
     "Ieder houdt zijn eigen voortgang bij. Je vinkjes staan op je eigen telefoon, dus de ander ziet ze niet. Wil je laten zien hoe het gaat? Stuur een screenshot of je tijd. 😉",
     "Moet een week anders? Zet het in jullie planning. Rotterdam schuift natuurlijk niet mee, dus gebruik de schuifknop liever niet.",
   ]},
@@ -735,8 +743,8 @@ function renderStats(stats) {
 function renderNextUp() {
   const cw = currentWeek();
   const next =
-    flatSessions.find((s) => s.week >= cw && !log[sid(s.week, s.day)]?.done) ||
-    flatSessions.find((s) => !log[sid(s.week, s.day)]?.done);
+    flatSessions.find((s) => s.week >= cw && !voorInstap(s.week) && !log[sid(s.week, s.day)]?.done) ||
+    flatSessions.find((s) => !voorInstap(s.week) && !log[sid(s.week, s.day)]?.done);
   const box = $("nextUp");
   if (!next) {
     box.innerHTML = `<div class="nextup-card done"><span class="nextup-eyebrow">🏅 Schema compleet</span><strong>Alles afgevinkt, chapeau, ${RUNNER}!</strong></div>`;
@@ -888,10 +896,10 @@ function renderWeeks() {
       return `<span>${meta.icon} ${escapeHtml(entry.title)}</span>`;
     }).join("")}</div>` : "";
     html += `
-      <article class="week-card reveal ${w.tuneup ? "is-tuneup-week" : ""} ${w.race ? "is-goal-race-week" : ""} ${w.week === cw ? "is-current" : ""} ${w.week < cw ? (w.sessions.every((x) => log[sid(w.week, x.day)]?.done) ? "is-complete" : "is-missed") : ""}" style="--i:${i % 4}">
+      <article class="week-card reveal ${w.tuneup ? "is-tuneup-week" : ""} ${w.race ? "is-goal-race-week" : ""} ${w.week === cw ? "is-current" : ""} ${voorInstap(w.week) ? "is-voor-instap" : w.week < cw ? (w.sessions.every((x) => log[sid(w.week, x.day)]?.done) ? "is-complete" : "is-missed") : ""}" style="--i:${i % 4}">
         <header class="week-head">
           <div><span class="week-no">Week ${w.week}</span><span class="week-dates">${weekDateLabel(w)}</span></div>
-          ${w.week === cw ? `<span class="week-tag tag-now">Nu</span>` : w.week < cw ? (w.sessions.every((x) => log[sid(w.week, x.day)]?.done) ? `<span class="week-tag tag-done">✓ af</span>` : `<span class="week-tag tag-missed">gemist</span>`) : tagOf(w)}
+          ${w.week === cw ? `<span class="week-tag tag-now">Nu</span>` : voorInstap(w.week) ? `<span class="week-tag tag-missed">voor je start</span>` : w.week < cw ? (w.sessions.every((x) => log[sid(w.week, x.day)]?.done) ? `<span class="week-tag tag-done">✓ af</span>` : `<span class="week-tag tag-missed">gemist</span>`) : tagOf(w)}
         </header>
         ${planStrip}
         ${w.event ? `<div class="week-event"><strong>🏋️ Michael · ${w.event.titel}</strong><span>${w.event.wanneer}</span><p>${w.event.tekst}</p></div>` : ""}
@@ -947,7 +955,7 @@ function renderNaarTrainingen() {
   }
   const cw = currentWeek();
   const laatste = PLAN[PLAN.length - 1].week;
-  const volgende = flatSessions.find((s) => s.week >= cw && !log[sid(s.week, s.day)]?.done);
+  const volgende = flatSessions.find((s) => s.week >= cw && !voorInstap(s.week) && !log[sid(s.week, s.day)]?.done);
   const sub = volgende
     ? `Week ${cw} van ${laatste} · volgende: ${volgende.title.replace(/^[^\p{L}\d]+/u, "").trim()}`
     : `Week ${cw} van ${laatste} · bekijk je schema`;
@@ -1047,7 +1055,7 @@ function renderConsistency() {
       const dIso = isoDate(sessionDate(w.week, s.day));
       total++;
       if (e.done) done++;
-      const cls = e.done ? "is-done" : dIso < todayIso ? "is-missed" : "is-todo";
+      const cls = e.done ? "is-done" : voorInstap(w.week) ? "is-voor" : dIso < todayIso ? "is-missed" : "is-todo";
       return `<span class="ccell ${cls}${dIso === todayIso ? " is-today" : ""}" title="Week ${w.week} \u00b7 ${s.dayLabel}"></span>`;
     }).join("");
     return `<div class="cweek${w.week === cw ? " is-current" : ""}"><div class="ccells">${cells}</div><span class="cweek-no">${w.week}</span></div>`;
@@ -1119,7 +1127,7 @@ function renderShiftControl() {
 }
 
 /* ----- Duo: wie heeft de app open? ----------------------------------- *
- *  Bart en Michael volgen hetzelfde schema, ieder op zijn eigen telefoon.
+ *  Bart, Michael en Elia volgen hetzelfde schema, ieder op zijn eigen telefoon.
  *  De keuze bepaalt de begroeting en welke taak bij een training vooraan staat.
  * --------------------------------------------------------------------- */
 const WIE_KEY = "rotterdam330.wie";
@@ -1132,13 +1140,14 @@ function renderDuo() {
   /* Eén keer opbouwen: zo blijft de knop onder je vinger staan, ook tijdens het tikken. */
   if (!el.dataset.klaar) {
     el.dataset.klaar = "1";
-    el.innerHTML = `<span class="duo-label">Ik ben</span>` + [["Bart", "🎽"], ["Michael", "🏃‍♂️"]].map(([naam, icoon]) =>
+    el.innerHTML = `<span class="duo-label">Ik ben</span>` + [["Bart", "🎽"], ["Michael", "🏃‍♂️"], ["Elia", "⚡"]].map(([naam, icoon]) =>
       `<button type="button" class="duo-btn" data-wie="${naam}">${icoon} ${naam}</button>`).join("");
     el.addEventListener("click", (e) => {
       if (e.target.closest(".duo-label")) return;
       /* Ook een tik op het randje naast een knop telt: de hele balk werkt. */
-      const michael = el.querySelector('[data-wie="Michael"]');
-      const knop = e.target.closest(".duo-btn") || (e.clientX < michael.getBoundingClientRect().left ? el.querySelector('[data-wie="Bart"]') : michael);
+      const knoppen = [...el.querySelectorAll(".duo-btn")];
+      const midden = (b) => { const r = b.getBoundingClientRect(); return r.left + r.width / 2; };
+      const knop = e.target.closest(".duo-btn") || knoppen.reduce((a, b) => (Math.abs(midden(b) - e.clientX) < Math.abs(midden(a) - e.clientX) ? b : a));
       try { localStorage.setItem(WIE_KEY, knop.dataset.wie); } catch {}
       /* Andere persoon gekozen: zijn eigen voortgang laden. */
       const vorige = STORE_KEY;
@@ -1198,8 +1207,9 @@ function duoBlok(s) {
   const wie = wieBenIk();
   const rijen = [["Bart", "🎽 Pacer", s.bart], ["Michael", "🏃‍♂️ Volger", s.michael]].filter((r) => r[2]);
   if (wie === "Michael") rijen.reverse();
+  const eliaRegel = wie === "Elia" ? `<div class="duo-row is-me"><span class="duo-who">⚡ Elia</span><p>Jij loopt dezelfde training. Samen met de groep? Dan volg je net als Michael het tempo van Bart. Alleen? Hou dan de tempo's uit de opbouw aan.</p></div>` : "";
   return `<section class="detail-block duo-block">
-      <h4>Zo doen jullie dit samen</h4>
+      <h4>Zo doen jullie dit samen</h4>${eliaRegel}
       ${rijen.map(([naam, rol, tekst]) => `<div class="duo-row ${wie === naam ? "is-me" : ""}"><span class="duo-who">${rol === "🎽 Pacer" ? "🎽" : "🏃‍♂️"} ${naam}</span><p>${tekst}</p></div>`).join("")}
     </section>`;
 }
@@ -1468,7 +1478,7 @@ function openDetail(week, day) {
       toast(!isRaceDetail
         ? DONE[Math.floor(Math.random() * DONE.length)]
         : w.race
-          ? "🏅 Rotterdam! Wat een duo, strijders!"
+          ? "🏅 Rotterdam! Wat een team, strijders!"
           : `${s.title} gedaan! Vul je tijd in, die verschijnt op de route.`);
     }
     closeDetail();

@@ -987,3 +987,10 @@ body {
     linear-gradient(180deg, #2a1220, #160c14);
 }
 .splash-mark { background: var(--grad-magma); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 8px 26px rgba(255, 70, 90, 0.45)); }
+
+/* ----- Drie lopers: Bart, Michael en Elia ----- */
+.duo-switch { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.duo-label { grid-column: 1 / -1; margin: 0 0 -2px 2px; }
+.duo-switch .duo-btn { min-width: 0; padding: 10px 4px; font-size: 0.82rem; white-space: nowrap; }
+.week-card.is-voor-instap { opacity: 0.55; }
+.ccell.is-voor { border: 1.5px dashed color-mix(in srgb, var(--muted) 40%, transparent); opacity: 0.45; }
