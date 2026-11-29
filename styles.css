@@ -994,3 +994,7 @@ body {
 .duo-switch .duo-btn { min-width: 0; padding: 10px 4px; font-size: 0.82rem; white-space: nowrap; }
 .week-card.is-voor-instap { opacity: 0.55; }
 .ccell.is-voor { border: 1.5px dashed color-mix(in srgb, var(--muted) 40%, transparent); opacity: 0.45; }
+
+/* De gloed is alleen decoratie: nooit klikken opvangen (op een breed scherm lag hij over de Elia-knop). */
+.hero-glow { pointer-events: none; }
+.duo-switch, #splitsing { position: relative; z-index: 1; }
