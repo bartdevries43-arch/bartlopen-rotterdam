@@ -48,6 +48,15 @@ function voorInstap(week) {
   try { wie = localStorage.getItem("rotterdam330.wie") || ""; } catch {}
   return week < (INSTAP[wie] || 0);
 }
+/* Elia loopt flexibel: drie trainingen per week, zonder vaste dagen.
+   Een training telt pas als gemist als de hele week voorbij is. */
+const FLEXIBEL = { Elia: true };
+function isFlexibel() {
+  let wie = "";
+  try { wie = localStorage.getItem("rotterdam330.wie") || ""; } catch {}
+  return !!FLEXIBEL[wie];
+}
+const isSlot = (day) => /^d\d+$/.test(day);
 const TOTAL_WEEKS = 21;
 const UNIT = CONFIG.unit === "min" ? "min" : "km";
 const UNIT_LABEL = UNIT;
@@ -305,7 +314,7 @@ const INFO = [
     "De dagen zijn flexibel, maar houd minstens één dag tussen de trainingen. De lange loop past het best op zondag, net als de race.",
     "Samen lopen is mooi voor de sleuteltrainingen. Lukt dat een keer niet, dan loopt ieder voor zich op hetzelfde tempo.",
     "Elke training heeft een eigen stukje voor Bart en voor Michael. Kies bovenaan de app wie jij bent, dan staat jouw taak vooraan.",
-    "Elia loopt hetzelfde schema en is ingestapt in week 3. Loop je mee met de groep, dan volg je net als Michael het tempo van Bart.",
+    "Elia loopt hetzelfde schema en is ingestapt in week 3. Hij loopt flexibel: drie trainingen per week, de dagen kiest hij zelf. Een training staat pas op gemist als de week voorbij is. Loopt hij mee met de groep, dan volgt hij net als Michael het tempo van Bart.",
     "Ieder houdt zijn eigen voortgang bij. Je vinkjes staan op je eigen telefoon, dus de ander ziet ze niet. Wil je laten zien hoe het gaat? Stuur een screenshot of je tijd. 😉",
     "Moet een week anders? Zet het in jullie planning. Rotterdam schuift natuurlijk niet mee, dus gebruik de schuifknop liever niet.",
   ]},
@@ -872,7 +881,7 @@ function renderWeeks() {
       const logged = bits.length ? `<span class="session-logged">📊 ${bits.join(" · ")}</span>` : "";
       const lastDay = w.sessions[w.sessions.length - 1].day;
       const isRaceSession = (w.race || w.tuneup || w.finish) && s.day === lastDay;
-      const isToday = isoDate(sessionDate(w.week, s.day)) === todayIso;
+      const isToday = !(isFlexibel() && isSlot(s.day)) && isoDate(sessionDate(w.week, s.day)) === todayIso;
       const raceKicker = isRaceSession
         ? `<span class="session-race-kicker">${w.raceLabel || (w.race ? "🏅 Doelrace" : w.tuneup ? "🏁 Wedstrijd" : "🏁 Finale")}</span>`
         : "";
@@ -1055,8 +1064,10 @@ function renderConsistency() {
       const dIso = isoDate(sessionDate(w.week, s.day));
       total++;
       if (e.done) done++;
-      const cls = e.done ? "is-done" : voorInstap(w.week) ? "is-voor" : dIso < todayIso ? "is-missed" : "is-todo";
-      return `<span class="ccell ${cls}${dIso === todayIso ? " is-today" : ""}" title="Week ${w.week} \u00b7 ${s.dayLabel}"></span>`;
+      const flex = isFlexibel() && isSlot(s.day);
+      const voorbij = flex ? w.week < cw : dIso < todayIso;
+      const cls = e.done ? "is-done" : voorInstap(w.week) ? "is-voor" : voorbij ? "is-missed" : "is-todo";
+      return `<span class="ccell ${cls}${!flex && dIso === todayIso ? " is-today" : ""}" title="Week ${w.week} \u00b7 ${s.dayLabel}"></span>`;
     }).join("");
     return `<div class="cweek${w.week === cw ? " is-current" : ""}"><div class="ccells">${cells}</div><span class="cweek-no">${w.week}</span></div>`;
   }).join("");
@@ -1207,7 +1218,7 @@ function duoBlok(s) {
   const wie = wieBenIk();
   const rijen = [["Bart", "🎽 Pacer", s.bart], ["Michael", "🏃‍♂️ Volger", s.michael]].filter((r) => r[2]);
   if (wie === "Michael") rijen.reverse();
-  const eliaRegel = wie === "Elia" ? `<div class="duo-row is-me"><span class="duo-who">⚡ Elia</span><p>Jij loopt dezelfde training. Samen met de groep? Dan volg je net als Michael het tempo van Bart. Alleen? Hou dan de tempo's uit de opbouw aan.</p></div>` : "";
+  const eliaRegel = wie === "Elia" ? `<div class="duo-row is-me"><span class="duo-who">⚡ Elia</span><p>Jij loopt dezelfde training, op de dag die jou uitkomt. Samen met de groep? Dan volg je net als Michael het tempo van Bart. Alleen? Hou dan de tempo's uit de opbouw aan.</p></div>` : "";
   return `<section class="detail-block duo-block">
       <h4>Zo doen jullie dit samen</h4>${eliaRegel}
       ${rijen.map(([naam, rol, tekst]) => `<div class="duo-row ${wie === naam ? "is-me" : ""}"><span class="duo-who">${rol === "🎽 Pacer" ? "🎽" : "🏃‍♂️"} ${naam}</span><p>${tekst}</p></div>`).join("")}
@@ -1662,7 +1673,25 @@ function calendarFile() {
     "PRODID:-//bartlopen//Run Coach//NL",
     `X-WR-CALNAME:${icsEscape(CONFIG.appName)} · ${icsEscape(RUNNER)}`,
   ];
+  const flexAgenda = isFlexibel();
+  if (flexAgenda) PLAN.forEach((w) => {
+    const slots = w.sessions.filter((x) => isSlot(x.day));
+    if (!slots.length || voorInstap(w.week)) return;
+    const begin = dateAtDay((w.week - 1) * 7);
+    lines.push(
+      "BEGIN:VEVENT",
+      `UID:flexweek-${w.week}-${icsDay(begin)}@bartlopen.nl`,
+      `DTSTAMP:${stamp}`,
+      `DTSTART;VALUE=DATE:${icsDay(begin)}`,
+      `DTEND;VALUE=DATE:${icsDay(addDays(begin, 7))}`,
+      `SUMMARY:${icsEscape(`🏃 Week ${w.week}: ${slots.length} trainingen`)}`,
+      `DESCRIPTION:${icsEscape(slots.map((x) => `${x.dayLabel}: ${x.title} (${nlNum(x[UNIT])} ${UNIT_LABEL})`).join("\n") + "\n\nKies zelf je dagen, met minstens een dag ertussen.")}`,
+      "TRANSP:TRANSPARENT",
+      "END:VEVENT",
+    );
+  });
   flatSessions.forEach((session) => {
+    if (flexAgenda && (isSlot(session.day) || voorInstap(session.week))) return;
     const date = sessionDate(session.week, session.day);
     const z = zoneByKey[session.zone];
     lines.push(
@@ -1691,7 +1720,7 @@ function calendarFile() {
       "END:VEVENT",
     );
   });
-  if (wieBenIk() !== "Bart") PLAN.filter((w) => w.event).forEach((w) => {
+  if (wieBenIk() === "Michael" || !wieBenIk()) PLAN.filter((w) => w.event).forEach((w) => {
     const d = sessionDate(w.week, w.event.day);
     lines.push("BEGIN:VEVENT", `UID:event-w${w.week}-${icsDay(d)}@bartlopen.nl`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${icsDay(d)}`, `DTEND;VALUE=DATE:${icsDay(addDays(d, 1))}`,
       `SUMMARY:${icsEscape(`🏋️ ${w.event.titel} (Michael)`)}`, `DESCRIPTION:${icsEscape(w.event.tekst)}`, "TRANSP:TRANSPARENT", "END:VEVENT");
