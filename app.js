@@ -294,6 +294,128 @@ const PLAN = [
   ]},
 ];
 
+/* ================================================================== *
+ *  Ieder zijn eigen stukjes: Bart (pacer), Michael (volgt Bart) en
+ *  Elia (flexibel, vaak alleen). Niemand gekozen? Dan de teamteksten.
+ * ================================================================== */
+const ROLLEN = {
+  Bart:    { icoon: "🎽", rol: "Pacer",      met: "met Michael en Elia" },
+  Michael: { icoon: "🏃‍♂️", rol: "Volgt Bart", met: "met Bart en Elia" },
+  Elia:    { icoon: "⚡", rol: "Flexibel",   met: "met Bart en Michael" },
+};
+const LOPERS = Object.keys(ROLLEN);
+
+/* Extra stukjes per training: Elia overal waar het telt, plus een paar nieuwe voor Bart en Michael. */
+const EXTRA_STUKJES = {
+  "3-d1":  { elia: "Welkom in het schema, Elia! Zoek een brug of viaduct en neem de eerste herhalingen rustig. Liever 6 goede dan 8 halve." },
+  "3-d2":  { elia: "Loop je alleen? Zet 4:40 op je horloge en begin het eerste blok bewust iets rustiger. Loop je met Bart? Dan haak je gewoon aan." },
+  "3-d3":  { elia: "Je eerste lange loop in het schema. Praattempo, drinken mee, en voel wat 16 km nu met je doet. Geen haast.",
+             bart: "De eerste lange loop met Elia erbij. Hou het echt op praattempo, dan wordt het meteen een gezellige traditie.",
+             michael: "Zes dagen na je Hyrox. Voelen de benen fris? Dan loop je hem helemaal. Zo niet, dan stop je bij 12 km." },
+  "4-d3":  { elia: "Een rustweek na één week instappen voelt vroeg, maar pak hem toch. Zo landen je eerste trainingen." },
+  "5-d1":  { elia: "Geen baan? Zet 800 meter als ronde op je horloge. Elk blok even snel, het laatste telt het zwaarst." },
+  "5-d2":  { elia: "Comfortabel oncomfortabel. Alleen? Kijk de eerste 5 minuten niet op je horloge, dan start je niet te hard." },
+  "6-d3":  { elia: "Je eerste 20 km van dit blok. Hou het praattempo vast en plan je dag zo dat je daarna even kunt bijkomen." },
+  "7-d2":  { elia: "4:58 is ook jouw racetempo. Loop de eerste kilometer zonder te kijken, raad je tijd en check hem daarna." },
+  "8-d3":  { elia: "22 km, verder dan een halve. Alleen op pad? Kies een route langs een drinkpunt of neem een bidon mee.",
+             bart: "Begin bewust op 6:00. De eerste kilometers bepalen hoe de laatste voelen, voor jullie alle drie.",
+             michael: "Check je kniepees de ochtend erna. Rustig? Dan zit je goed in je opbouw." },
+  "9-d2":  { elia: "8 km op 4:58 is pittig in je eentje. Kies een vlakke route zonder stoplichten, dan leer je het ritme het best." },
+  "10-d3": { elia: "Jouw eerste meting. Begin op 4:38 en voel na km 6 of er meer in zit. Vul je tijd in, dan zie je straks hoe je groeit." },
+  "11-d2": { elia: "Twee keer 24:50. Loop je alleen? Mooie oefening voor het moment dat je in Rotterdam even zelf moet sturen." },
+  "12-d2": { elia: "10 km vlak op 4:58. Oefen ook een slok drinken op tempo, dat heb je in april nodig." },
+  "13-d3": { elia: "Je eerste 30. Na km 25 wordt het mentaal: hak het in stukjes, alleen de volgende kilometer telt." },
+  "15-d2": { elia: "12 km op racetempo is een grote. Voelt het beheerst? Dan weet je dat je goed in het schema zit." },
+  "15-d3": { elia: "De langste van allemaal. Kleding en schoenen van de racedag aan, en rustig blijven, ook als het lekker gaat." },
+  "16-d3": { elia: "Michael rust na zijn Hyrox. Mooi moment om deze 20 km samen met Bart te lopen, lekker bijkletsen.",
+             bart: "Michael rust na zijn Hyrox. Loopt Elia mee? Dan heb je gezelschap. Kijk zondag even hoe Michael erbij loopt, volgende week is de CPC." },
+  "17-zo": { elia: "Loop je de CPC mee? Haak aan bij Bart tot km 18, daarna mag je los. Loop je niet mee, doe dan 18 km met de laatste 5 op 4:58." },
+  "18-d3": { elia: "De generale. Na km 20 begint de race: met de groep volg je Bart, alleen stuur je zelf op 4:58. Precies zoals straks." },
+  "20-d2": { elia: "Voelt dit makkelijk? Mooi, dan werkt de afbouw. Niet sneller dan 4:58." },
+  "21-zo": { elia: "Jij zit in de trein van Bart. Niet op je horloge kijken, eten en drinken op tijd, en vanaf km 40 is het ook van jou. Zet 'm op! ⚡" },
+};
+PLAN.forEach((w) => w.sessions.forEach((s) => Object.assign(s, EXTRA_STUKJES[`${w.week}-${s.day}`] || {})));
+const ELIA_STANDAARD = "Jij loopt dezelfde training, op de dag die jou uitkomt. Samen met de groep? Dan volg je net als Michael het tempo van Bart. Alleen? Hou dan de tempo's uit de opbouw aan.";
+
+const COACH_PERSOON = {
+  Bart: {
+    herstel:  ["Rustige dag, pacer. Vandaag hoef je niemand te trekken.", "Heel rustig, Bart. Je benen moeten straks het tempo voor drie dragen.", "Makkelijk is makkelijk, ook voor de snelste van het stel."],
+    duur:     ["Praattempo, Bart. Mooi moment om met de mannen bij te kletsen.", "Rustige kilometers houden jou de rustigste van de groep.", "Ontspannen lopen, dan heb je straks ruimte over voor de anderen."],
+    lang:     ["Jij bepaalt het tempo, dus begin rustiger dan je wil.", "Praten, ritme houden, op tijd eten. Oefen alles wat je in Rotterdam doet.", "Hoe vlakker jij loopt, hoe makkelijker het voor Michael en Elia is."],
+    doel:     ["4:58 is jouw metronoom. Elke kilometer gelijk.", "Jij bent vandaag de klok. Niet sneller, niet langzamer.", "Roep de splits, dan hoeft niemand op zijn horloge te kijken."],
+    tempo:    ["Strak op 4:40, ook in de laatste minuten.", "Comfortabel oncomfortabel, en jij houdt het ritme vast.", "Half stapje voor de anderen en rustig blijven ademen."],
+    interval: ["Gelijk tempo op elk blok. Jij laat zien hoe het moet.", "Snel maar beheerst, nooit sprinten. Ook niet als je kan.", "Dit houdt je scherp, zodat 4:58 straks een eitje is."],
+  },
+  Michael: {
+    herstel:  ["Echt rustig, Michael. Je kniepees bedankt je.", "Lichte dag. Zo laad je op voor de volgende sleuteltraining.", "Hyrox in de benen? Dan nog rustiger. Slim rusten is ook trainen."],
+    duur:     ["Praattempo, Michael. Hele zinnen moeten lukken.", "Rustige kilometers bouwen de basis onder jouw 3:30.", "Ontspannen schouders, en luister even naar je knie."],
+    lang:     ["Lange loop, Michael. Rustiger starten dan je wil.", "Blijf bij Bart, praat mee en eet op tijd. Meer hoeft niet.", "Hier win je de laatste 10 km van Rotterdam."],
+    doel:     ["Horloge los, Michael. Leer hoe 4:58 voelt.", "Bart heeft het tempo, jij volgt. Zo simpel is het.", "Ontspannen en vlak. Voel hoe 3:30 dichterbij komt."],
+    tempo:    ["Comfortabel oncomfortabel, Michael. Korte zinnen kunnen nog net.", "Volg Bart en hou je schouders laag.", "Dit maakt jouw racetempo straks rustiger."],
+    interval: ["Snel maar beheerst, Michael. Bergaf rustig voor je kniepees.", "Gelijk tempo op elk blok, het laatste telt.", "Hier haal je die 10 minuten van Den Haag af."],
+  },
+  Elia: {
+    herstel:  ["Echt rustig, Elia. Hier word je sterker van.", "Lichte dag. Plan hem gerust na een drukke dag.", "Langzamer dan je denkt, ook als niemand meekijkt."],
+    duur:     ["Praattempo, Elia. Alleen? Dan mag er een podcast bij.", "Rustige kilometers zijn jouw basis onder 3:30.", "Ontspannen lopen, de snelheid komt op andere dagen."],
+    lang:     ["Lange loop, Elia. Met de groep? Dan is het extra gezellig.", "Alleen op pad? Plan een route met een drinkpunt onderweg.", "Rustig starten, dan voelen de laatste kilometers het sterkst."],
+    doel:     ["4:58, Elia. Kijk pas na een kilometer op je horloge.", "Alleen op racetempo is goud waard: zo leer je zelf sturen.", "Vlak, vlak, vlak. Niet sneller dan afgesproken."],
+    tempo:    ["Drempel, Elia. Begin beheerst, je laatste blok telt.", "Comfortabel oncomfortabel. Korte zinnen moeten nog net lukken.", "Met de groep? Haak aan bij Bart. Alleen? 4:40 op je horloge."],
+    interval: ["Snel maar beheerst, Elia. Nooit sprinten.", "Gelijk tempo op elk blok, ook het laatste.", "Dit maakt 4:58 straks een stuk makkelijker."],
+  },
+};
+const coachLineVoor = (zone) => {
+  const eigen = COACH_PERSOON[wieBenIk()];
+  const arr = (eigen && eigen[zone]) || null;
+  return arr ? arr[Math.floor(Math.random() * arr.length)] : coachLine(zone);
+};
+
+const DONE_PERSOON = {
+  Bart:    ["🎽 Gepaced en afgevinkt!", "💪 Sterk, Bart. De trein rijdt.", "⏱️ Weer een vlakke, pacer.", "🔥 Zo neem je de mannen mee naar 3:30.", "✅ Afgevinkt. Rotterdam komt eraan.", "🏅 Weer een stap, pacer."],
+  Michael: ["💪 Sterk gedaan, Michael!", "🔥 Weer een stap richting 3:30.", "🏃‍♂️ Bart volgen gaat je goed af.", "✅ Afgevinkt. Die 10 minuten gaan eraf.", "⚡ Lekker bezig, Michael.", "🏅 Weer dichter bij de Coolsingel."],
+  Elia:    ["⚡ Knap gedaan, Elia!", "🔥 Weer eentje afgevinkt.", "💪 Lekker bezig, Elia.", "✅ Weer een stap richting Rotterdam.", "🌟 Flexibel en toch gedaan. Top!", "🏅 Zo kom je onder de 3:30, Elia."],
+};
+const doneVoor = () => {
+  const arr = DONE_PERSOON[wieBenIk()] || DONE;
+  return arr[Math.floor(Math.random() * arr.length)];
+};
+const RACE_TOAST = {
+  Bart:    "🏅 Rotterdam! Wat een pacer, Bart!",
+  Michael: "🏅 Rotterdam! Wat een race, Michael!",
+  Elia:    "🏅 Rotterdam! Wat een kanjer, Elia!",
+};
+
+const MOTTOS_PERSOON = {
+  Bart:    ["Zet 'm op, pacer! 🎽", "Lekker begonnen, Bart!", "Het bouwt, pacer. De mannen volgen.", "Halverwege, op naar de Coolsingel! ⚡", "Rotterdam komt eraan, pacer!", "Rotterdam! Wat een pacer 🏅"],
+  Michael: ["Zet 'm op, Michael!", "Lekker begonnen, Michael!", "Het bouwt. Die 10 minuten gaan eraf.", "Halverwege, op naar de Coolsingel! ⚡", "Rotterdam komt eraan, Michael!", "Rotterdam gelopen! Wat een race 🏅"],
+  Elia:    ["Zet 'm op, Elia! ⚡", "Lekker ingestapt, Elia!", "Het bouwt, Elia. Flexibel en sterk.", "Halverwege, op naar de Coolsingel! ⚡", "Rotterdam komt eraan, Elia!", "Rotterdam gelopen! Wat een kanjer 🏅"],
+};
+
+const WEEK_TIPS_PERSOON = {
+  Bart: {
+    3:  "Michael doet maandag Hyrox, dus deze week neem je vooral Elia mee in het schema.",
+    10: "Tijdrit: pace Michael vlak op 4:36. Jouw eigen tijd telt vandaag even niet.",
+    16: "Michael rust zondag na zijn Hyrox. Plan je lange loop met Elia, dan loop je hem niet alleen.",
+    17: "Jouw generale als pacer: drukte, drinkposten en splits. Oefen alles alsof het Rotterdam is.",
+    21: "Maak een plan per 5 km en deel het met Michael en Elia. Dan weet iedereen waar jullie moeten zitten.",
+  },
+  Michael: {
+    3:  "Hyrox maandag! Daarna eerst herstellen. Het echte Rotterdam-werk begint in week 5.",
+    14: "Even eerlijk checken: hoe doet je kniepees het na 30 km? Laat het weten, bijsturen kan nu nog makkelijk.",
+    15: "33 km zes dagen voor Mechelen. Eet en slaap deze week extra goed.",
+    16: "Hyrox Mechelen! Zondag rust. Volgende week loop je de CPC op frisse wil, niet op frisse benen, en dat is oké.",
+    17: "De CPC acht dagen na je Hyrox: kijk naar het gevoel, niet alleen naar de klok.",
+  },
+  Elia: {
+    3:  "Welkom in het schema! Doe deze week liever een training wat rustiger dan dat je er een overslaat.",
+    4:  "Je eerste rustweek, na net één week. Voelt vroeg, maar zo kom je fris de echte opbouw in.",
+    5:  "Plan je drie trainingen meteen op maandag in je agenda, met steeds een dag ertussen.",
+    10: "Jouw eerste tijdrit. Geen druk: dit is je beginpunt, niet je eindcijfer.",
+    16: "Michael rust na zijn Hyrox: plan je lange loop samen met Bart.",
+    17: "Loop je de CPC mee? Regel nu je startbewijs, de inschrijving is open.",
+  },
+};
+const tipVoor = (week) => (WEEK_TIPS_PERSOON[wieBenIk()] || {})[week] || WEEK_TIPS[week] || "";
+
 const INFO = [
   { icon: "🎯", title: "Het plan: samen onder 3:30", items: [
     "3:30 is 4:58 per kilometer. Michael liep in Den Haag 3:40, dus er moet 10 minuten af. Dat is 14 seconden per kilometer: stevig, maar haalbaar in 21 weken.",
@@ -301,7 +423,7 @@ const INFO = [
     "Eén schema, drie keer per week, en elke training telt. Er zit geen vulling in.",
     "De tempo's staan op 3:30. Loopt de CPC veel beter of slechter dan 1:40, dan schuiven we ze bij.",
   ]},
-  { icon: "🎽", title: "Bart als pacer", items: [
+  { icon: "🎽", title: "Bart als pacer", eigen: "Bart", items: [
     "Loop een half stapje voor Michael, aan de kant waar hij je makkelijk ziet.",
     "Vlak lopen is de hele kunst. 4:58 per kilometer, niet 4:50 en dan 5:05.",
     "Hou de splits bij zodat Michael dat niet hoeft. Hij kijkt niet op zijn horloge, hij volgt jou.",
@@ -313,10 +435,18 @@ const INFO = [
     "Training 1 is snelheid: intervallen en heuvels. Training 2 is tempo of racetempo. Training 3 is de lange loop.",
     "De dagen zijn flexibel, maar houd minstens één dag tussen de trainingen. De lange loop past het best op zondag, net als de race.",
     "Samen lopen is mooi voor de sleuteltrainingen. Lukt dat een keer niet, dan loopt ieder voor zich op hetzelfde tempo.",
-    "Elke training heeft een eigen stukje voor Bart en voor Michael. Kies bovenaan de app wie jij bent, dan staat jouw taak vooraan.",
+    "Elke training heeft een eigen stukje voor Bart, Michael en Elia. Kies bovenaan de app wie jij bent, dan staat jouw stukje vooraan.",
     "Elia loopt hetzelfde schema en is ingestapt in week 3. Hij loopt flexibel: drie trainingen per week, de dagen kiest hij zelf. Een training staat pas op gemist als de week voorbij is. Loopt hij mee met de groep, dan volgt hij net als Michael het tempo van Bart.",
     "Ieder houdt zijn eigen voortgang bij. Je vinkjes staan op je eigen telefoon, dus de ander ziet ze niet. Wil je laten zien hoe het gaat? Stuur een screenshot of je tijd. 😉",
     "Moet een week anders? Zet het in jullie planning. Rotterdam schuift natuurlijk niet mee, dus gebruik de schuifknop liever niet.",
+  ]},
+  { icon: "⚡", title: "Elia: zo pak je het aan", eigen: "Elia", voor: ["Elia", "Bart"], items: [
+    "Je bent ingestapt in week 3. De weken daarvoor tellen niet als gemist, die staan gewoon grijs.",
+    "Je loopt flexibel: drie trainingen per week, de dagen kies je zelf. Hou wel een dag tussen twee trainingen.",
+    "Doe ze het liefst op volgorde: eerst snelheid, dan tempo, dan de lange loop.",
+    "Loop je met de groep? Dan volg je Bart, net als Michael. Alleen? Dan stuur je zelf op de tempo's uit de opbouw.",
+    "Alleen lopen op racetempo is waardevol. In Rotterdam moet je soms ook even zelf sturen.",
+    "Mis je een training? Niet inhalen, gewoon verder met de volgende.",
   ]},
   { icon: "🧭", title: "De ijkpunten", items: [
     "10 km tijdrit in de week van 18 januari: onder 46:00 is op schema.",
@@ -325,13 +455,13 @@ const INFO = [
     "Haalt Michael deze drie, dan is 3:30 geen hoop meer maar een plan.",
     "Lukt het net niet? Dan is 3:33 ook een dikke PR. Beslis samen na de CPC op welk tempo jullie vertrekken.",
   ]},
-  { icon: "🦵", title: "Michael: je kniepees", items: [
+  { icon: "🦵", title: "Michael: je kniepees", eigen: "Michael", voor: ["Michael", "Bart"], items: [
     "Blijf (bijna) dagelijks je isometrische oefening doen: Spanish squat of wall-sit, 5× 45 sec.",
     "2 à 3× per week zwaar en langzaam: leg extension of split squat. Voer het gewicht rustig op.",
     "Bergaf en bruggen af altijd rustig, ook in de heuveltraining.",
     "Napijn de volgende ochtend die toeneemt? Rustiger of korter, en laat het Bart weten. Liever een training minder dan een blessure in maart.",
   ]},
-  { icon: "🏋️", title: "Michael: Hyrox naast de marathon", items: [
+  { icon: "🏋️", title: "Michael: Hyrox naast de marathon", eigen: "Michael", voor: ["Michael", "Bart"], items: [
     "Maandag 30 november HYROX Utrecht en zaterdag 6 maart HYROX solo in Mechelen. De trainingen eromheen hebben een eigen stukje voor jou.",
     "Hyrox is zwaarder dan het lijkt: 8 km lopen plus lunges, sleds en wall balls. Reken op een paar dagen herstel.",
     "Die lunges en wall balls vragen veel van je kniepees. Bouw ze rustig op in de weken ervoor en let op de ochtend erna.",
@@ -659,8 +789,10 @@ function animateCount(el, to, suffix = "") {
 }
 
 function renderHero(stats) {
-  $("runnerName").textContent = RUNNER;
+  const ik = wieBenIk();
+  $("runnerName").textContent = ik || RUNNER;
   $("goalText").textContent = GOAL;
+  renderRol(ik);
   const pct = Math.round((stats.done / stats.total) * 100);
   $("ringPct").textContent = `${pct}%`;
   const r = 52, c = 2 * Math.PI * r;
@@ -668,11 +800,25 @@ function renderHero(stats) {
   fg.style.strokeDasharray = c;
   fg.style.strokeDashoffset = c;
   requestAnimationFrame(() => { fg.style.strokeDashoffset = c * (1 - pct / 100); });
-  const mottos = CONFIG.mottos || ["Zet 'm op, strijder!", "Lekker bezig, strijder!", "Je bouwt 'm rustig op, strijder.", "Halverwege, knap volgehouden! ⚡", "Bijna race-klaar, strijder!", "Finisher! Wat een prestatie, strijder. 🏅"];
+  const mottos = MOTTOS_PERSOON[ik] || CONFIG.mottos || ["Zet 'm op, strijder!", "Lekker bezig, strijder!", "Je bouwt 'm rustig op, strijder.", "Halverwege, knap volgehouden! ⚡", "Bijna race-klaar, strijder!", "Finisher! Wat een prestatie, strijder. 🏅"];
   $("heroMotto").textContent =
     stats.raceDone ? mottos[5] : pct >= 80 ? mottos[4] : pct >= 50 ? mottos[3] : pct >= 20 ? mottos[2] : pct > 0 ? mottos[1] : mottos[0];
   renderCountdown();
   renderSubgoal();
+}
+
+function renderRol(ik) {
+  const runner = document.querySelector(".hero-runner");
+  if (!runner) return;
+  let el = document.getElementById("heroRol");
+  if (!ROLLEN[ik]) { if (el) el.remove(); return; }
+  if (!el) {
+    el = document.createElement("p");
+    el.id = "heroRol";
+    el.className = "hero-rol";
+    runner.insertAdjacentElement("afterend", el);
+  }
+  el.innerHTML = `<span class="rol-chip">${ROLLEN[ik].icoon} ${ROLLEN[ik].rol}</span><span class="rol-met">${ROLLEN[ik].met}</span>`;
 }
 
 function raceTarget() {
@@ -913,7 +1059,7 @@ function renderWeeks() {
         ${planStrip}
         ${w.event ? `<div class="week-event"><strong>🏋️ Michael · ${w.event.titel}</strong><span>${w.event.wanneer}</span><p>${w.event.tekst}</p></div>` : ""}
         ${w.note ? `<p class="week-note">${w.note}</p>` : ""}
-        ${WEEK_TIPS[w.week] ? `<p class="week-tip"><b>Tip</b> ${WEEK_TIPS[w.week]}</p>` : ""}
+        ${tipVoor(w.week) ? `<p class="week-tip"><b>Tip</b> ${tipVoor(w.week)}</p>` : ""}
         <div class="session-list">${sess}</div>
       </article>`;
   });
@@ -941,10 +1087,18 @@ function renderBadges(stats) {
 function renderInfo() {
   /* Open kaarten blijven open als de lijst opnieuw wordt getekend. */
   const open = new Set([...document.querySelectorAll("#infoList details[open]")].map((d) => d.dataset.i));
-  const eerste = !document.querySelector("#infoList details");
-  $("infoList").innerHTML = INFO.map((c, i) => `
-    <details class="info-card" data-i="${i}" ${(eerste && i === 0) || open.has(String(i)) ? "open" : ""}>
-      <summary><span class="info-icon">${c.icon}</span><span class="info-title">${c.title}</span></summary>
+  /* Ieder ziet zijn eigen kaarten bovenaan, en alleen wat voor hem bedoeld is. Bart (coach) ziet alles. */
+  const wie = wieBenIk();
+  /* Andere persoon gekozen? Dan opnieuw beginnen met alleen de bovenste kaart open. */
+  const eerste = !document.querySelector("#infoList details") || $("infoList").dataset.wie !== wie;
+  if (eerste) open.clear();
+  $("infoList").dataset.wie = wie;
+  const kaarten = INFO.map((c, i) => ({ c, i }))
+    .filter(({ c }) => !wie || !c.voor || c.voor.includes(wie))
+    .sort((a, b) => (b.c.eigen === wie) - (a.c.eigen === wie));
+  $("infoList").innerHTML = kaarten.map(({ c, i }, n) => `
+    <details class="info-card ${wie && c.eigen === wie ? "is-eigen" : ""}" data-i="${i}" ${(eerste && n === 0) || open.has(String(i)) ? "open" : ""}>
+      <summary><span class="info-icon">${c.icon}</span><span class="info-title">${c.title}</span>${wie && c.eigen === wie ? `<span class="info-jij">jouw kaart</span>` : ""}</summary>
       <ul>${c.items.map((t) => `<li>${t}</li>`).join("")}</ul>
     </details>`).join("");
 }
@@ -1164,11 +1318,11 @@ function renderDuo() {
       const vorige = STORE_KEY;
       STORE_KEY = persoonsKey();
       if (STORE_KEY !== vorige) { log = loadLog(); renderAll(); renderLaatstOpgeslagen(); herstelUitBackup(); return; }
-      renderDuo();
-      renderGreeting();
+      renderAll();
     });
   }
   const wie = wieBenIk();
+  if (wie) document.body.dataset.wie = wie; else delete document.body.dataset.wie;
   el.querySelectorAll(".duo-btn").forEach((b) => {
     const aan = b.dataset.wie === wie;
     b.classList.toggle("is-on", aan);
@@ -1214,14 +1368,17 @@ function splitsNaar(wie) {
 }
 
 function duoBlok(s) {
-  if (!s.bart && !s.michael) return "";
   const wie = wieBenIk();
-  const rijen = [["Bart", "🎽 Pacer", s.bart], ["Michael", "🏃‍♂️ Volger", s.michael]].filter((r) => r[2]);
-  if (wie === "Michael") rijen.reverse();
-  const eliaRegel = wie === "Elia" ? `<div class="duo-row is-me"><span class="duo-who">⚡ Elia</span><p>Jij loopt dezelfde training, op de dag die jou uitkomt. Samen met de groep? Dan volg je net als Michael het tempo van Bart. Alleen? Hou dan de tempo's uit de opbouw aan.</p></div>` : "";
+  const tekst = { Bart: s.bart, Michael: s.michael, Elia: s.elia };
+  if (wie === "Elia" && !tekst.Elia && (s.bart || s.michael)) tekst.Elia = ELIA_STANDAARD;
+  const namen = LOPERS.filter((n) => tekst[n]).sort((a, b) => (b === wie) - (a === wie));
+  if (!namen.length) return "";
+  const eigen = wie && tekst[wie];
   return `<section class="detail-block duo-block">
-      <h4>Zo doen jullie dit samen</h4>${eliaRegel}
-      ${rijen.map(([naam, rol, tekst]) => `<div class="duo-row ${wie === naam ? "is-me" : ""}"><span class="duo-who">${rol === "🎽 Pacer" ? "🎽" : "🏃‍♂️"} ${naam}</span><p>${tekst}</p></div>`).join("")}
+      <h4>${eigen ? (namen.length > 1 ? "Jouw stukje, en dat van de mannen" : "Jouw stukje") : "Zo doen jullie dit samen"}</h4>
+      ${namen.map((n) => `<div class="duo-row ${n === wie ? "is-me" : ""}" data-loper="${n}">
+        <span class="duo-who">${ROLLEN[n].icoon} ${n}<em>${ROLLEN[n].rol}</em>${n === wie ? `<b class="duo-jij">jij</b>` : ""}</span>
+        <p>${tekst[n]}</p></div>`).join("")}
     </section>`;
 }
 
@@ -1261,7 +1418,8 @@ function renderTip() {
   const el = $("tipCard");
   if (!el) return;
   const cw = currentWeek();
-  el.innerHTML = `<span class="tip-label">Tip van week ${cw}</span><p>${WEEK_TIPS[cw] || ""}</p>`;
+  const eigen = (WEEK_TIPS_PERSOON[wieBenIk()] || {})[cw];
+  el.innerHTML = `<span class="tip-label">${eigen ? `Tip voor jou · week ${cw}` : `Tip van week ${cw}`}</span><p>${tipVoor(cw)}</p>`;
 }
 
 /* ----- Racedashboard ------------------------------------------------- */
@@ -1396,7 +1554,7 @@ function openDetail(week, day) {
       </div>
       <div class="coach-text">
         <strong>${CONFIG.coachName} <span class="coach-handle">${CONFIG.coachHandle}</span></strong>
-        <p>${coachLine(s.zone)}</p>
+        <p>${coachLineVoor(s.zone)}</p>
       </div>
     </div>
 
@@ -1487,9 +1645,9 @@ function openDetail(week, day) {
     if (cur.done) {
       celebrate();
       toast(!isRaceDetail
-        ? DONE[Math.floor(Math.random() * DONE.length)]
+        ? doneVoor()
         : w.race
-          ? "🏅 Rotterdam! Wat een team, strijders!"
+          ? RACE_TOAST[wieBenIk()] || "🏅 Rotterdam! Wat een team, strijders!"
           : `${s.title} gedaan! Vul je tijd in, die verschijnt op de route.`);
     }
     closeDetail();
