@@ -1,10 +1,12 @@
 /* Eenvoudige offline-cache voor Run Coach. Verhoog CACHE bij elke update. */
-const CACHE = "runcoach-rotterdam-v10-ieder";
+const CACHE = "runcoach-rotterdam-v10-ieder-gv1";
 const ASSETS = [
   "./",
   "./index.html",
   "./styles.css?v=10-ieder",
   "./app.js?v=10-ieder",
+  "./gevoel.css?v=gv1",
+  "./gevoel.js?v=gv1",
   "./coach.jpg",
   "./coach-logo.png",
   "./icon-192.png",
